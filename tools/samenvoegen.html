@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collections samenvoegen</title>
+<style>
+  :root { --bg: #111; --card: #1c1c1f; --line: #333; --text: #eee; --muted: #9a9aa2; --accent: #ff6d00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 4px 0 12px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .step b.n { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #000; text-align: center; font-size: 13px; line-height: 22px; margin-right: 6px; }
+  p { margin: 6px 0; color: var(--muted); }
+  textarea { width: 100%; height: 130px; background: #0b0b0c; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: 12px ui-monospace, monospace; }
+  code.url { display: block; word-break: break-all; background: #0b0b0c; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 12px; margin-top: 6px; }
+  button { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: #0b0b0c; color: var(--text); font-size: 15px; margin-top: 8px; }
+  button.primary { background: var(--accent); color: #000; border: 0; font-weight: 600; }
+  label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  label.opt:last-child { border-bottom: 0; }
+  label.opt input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  label.opt small { display: block; color: var(--muted); }
+  .msg { margin-top: 8px; font-size: 14px; }
+  .ok { color: #6fdc8c; } .err { color: #ff6b6b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Collections in NL-versie toevoegen aan Nuvio</h1>
+
+  <div class="step">
+    <b class="n">1</b><b>Kopieer je huidige collections</b>
+    <p>In Nuvio: <b>Collections</b> → tik rechtsboven op het <b>kopieer-icoon</b>. Plak het hieronder.</p>
+    <textarea id="mine" placeholder="Plak hier je huidige collections (JSON)…"></textarea>
+    <p>Nog geen collections? Laat dit vak dan leeg.</p>
+  </div>
+
+  <div class="step">
+    <b class="n">2</b><b>Kies wat je wilt hebben</b>
+    <p>Dit zijn Kaptain's collections, aangepast naar wat in <b>Nederland</b> te streamen is. Heb je het origineel van Kaptain al, dan wordt dat vervangen door de NL-versie (op dezelfde plek).</p>
+    <div id="opts"></div>
+    <button class="primary" id="merge">Samenvoegen</button>
+    <div class="msg" id="msg1"></div>
+  </div>
+
+  <div class="step">
+    <b class="n">3</b><b>Importeer het resultaat</b>
+    <textarea id="out" readonly placeholder="Hier verschijnt het resultaat…"></textarea>
+    <button id="copy">Kopieer resultaat</button>
+    <div class="msg" id="msg2"></div>
+    <p>In Nuvio: <b>Collections</b> → <b>importeer-icoon</b> → plak → importeren. Je eigen collections blijven staan, want ze zitten in het resultaat.</p>
+  </div>
+
+  <div class="step">
+    <b class="n">!</b><b>Eenmalig: addon "Streaming Catalogs" (NL)</b>
+    <p>Voor de streamingdiensten-tegels. Voeg in Nuvio deze addon toe. Heb je Streaming Catalogs al, open dan de instellingen van die addon en zet land op <b>Netherlands</b> met Netflix, Prime, HBO Max, Disney+, Apple TV+, SkyShowtime, Videoland, NLZIET aan.</p>
+    <code class="url" id="scurl"></code>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+// De server zet hier alle gegevens in, zodat de pagina niets hoeft op te halen.
+const DATA = /*__OURS__*/ null;
+
+const DESCR = {
+  streaming_services: "Netflix, Prime Video, HBO Max, Disney+, Apple TV+, SkyShowtime, NPO Start, Videoland, … (alleen diensten die in NL bestaan)",
+  for_you_trending_new: "For You: eerst 'Populair in Nederland' (werkt zonder account), daarna je Trakt-rijen. Plus nieuw en trending, alleen NL-aanbod",
+  networks: "Titels per zender, voor zover in NL te streamen",
+  genres: "Per genre, alleen NL-aanbod (ook Nederlandstalige titels)",
+  studios: "Per studio, alleen NL-aanbod",
+  by_decade: "Per decennium, alleen NL-aanbod",
+  film_collections: "Filmreeksen (niet op land te filteren, ongewijzigd)",
+  actors: "Per acteur, alleen NL-aanbod",
+  legendary_directors: "Regisseurs (lijsten, ongewijzigd)",
+  anime: "Anime (lijsten, ongewijzigd)",
+  awards: "Prijswinnaars (lijsten, ongewijzigd)",
+};
+const DEFAULT_ON = ["streaming_services", "for_you_trending_new", "networks", "genres", "studios", "by_decade"];
+const OWN_ID = "collection-nl-streaming";
+const OWN_FOLDER_IDS = new Set(["folder-npo-start", "folder-videoland"]);
+
+// Welke NL-collections horen bij welk Kaptain-bestand (op titel).
+const byName = {};
+if (DATA) {
+  $("scurl").textContent = DATA.scUrl;
+  for (const [name, title] of Object.entries(DATA.names)) {
+    byName[name] = DATA.nl.filter((c) => c.title === title);
+    if (!byName[name].length) continue;
+    const l = document.createElement("label");
+    l.className = "opt";
+    l.innerHTML = `<input type="checkbox" value="${name}" ${DEFAULT_ON.includes(name) ? "checked" : ""}>` +
+      `<span><b></b><small></small></span>`;
+    l.querySelector("b").textContent = title + " (NL)";
+    l.querySelector("small").textContent = DESCR[name] || "";
+    $("opts").appendChild(l);
+  }
+}
+
+function parseMine() {
+  const raw = $("mine").value.trim();
+  if (!raw) return [];
+  const j = JSON.parse(raw);
+  if (!Array.isArray(j)) throw new Error("Dit is geen lijst met collections.");
+  return j;
+}
+
+$("merge").addEventListener("click", () => {
+  const m = $("msg1");
+  try {
+    if (!DATA) throw new Error("Open deze pagina via http://<pc-ip>:7000/samenvoegen (de gegevens ontbreken).");
+    const mine = parseMine();
+    const chosen = [...document.querySelectorAll("#opts input:checked")].map((i) => i.value);
+    const add = chosen.flatMap((n) => byName[n]);
+    const hasStreaming = chosen.includes("streaming_services");
+    // Zonder Streaming Services: NPO Start + Videoland als eigen collection.
+    if (!hasStreaming) add.push(...DATA.own);
+
+    const addById = new Map(add.map((c) => [c.id, c]));
+    const used = new Set();
+    let result = mine
+      .filter((c) => !(hasStreaming && c.id === OWN_ID)) // zit al in Streaming Services (NL)
+      .map((c) => {
+        if (addById.has(c.id)) { used.add(c.id); return addById.get(c.id); } // origineel → NL-versie
+        if (hasStreaming && Array.isArray(c.folders)) // eerder toegevoegde NPO/Videoland-tegels niet dubbel
+          return { ...c, folders: c.folders.filter((f) => !OWN_FOLDER_IDS.has(f.id)) };
+        return c;
+      });
+    result = [...result, ...add.filter((c) => !used.has(c.id))];
+
+    $("out").value = JSON.stringify(result);
+    m.className = "msg ok";
+    m.textContent = `Klaar: ${result.length} collections (${used.size} vervangen door NL-versie, ` +
+      `${add.length - used.size} nieuw, ${mine.length - used.size} van jou ongewijzigd).`;
+  } catch (e) {
+    m.className = "msg err";
+    m.textContent = "Mislukt: " + e.message;
+  }
+});
+
+$("copy").addEventListener("click", async () => {
+  const m = $("msg2");
+  const text = $("out").value;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    m.className = "msg ok"; m.textContent = "Gekopieerd.";
+  } catch {
+    // Klembord-API werkt niet via http op telefoons: tekst selecteren als terugval.
+    $("out").focus(); $("out").select();
+    document.execCommand && document.execCommand("copy");
+    m.className = "msg ok"; m.textContent = "Tekst is geselecteerd: kies Kopiëren als dat nog nodig is.";
+  }
+});
+</script>
+</body>
+</html>

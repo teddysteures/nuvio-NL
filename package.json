@@ -1,0 +1,14 @@
+{
+  "name": "nl-streaming-catalog",
+  "version": "1.0.0",
+  "description": "Stremio/Nuvio catalogus-addon met titels van NPO Start en Videoland",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

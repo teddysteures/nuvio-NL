@@ -1,0 +1,278 @@
+[
+  {
+    "id": "nl-npo",
+    "title": "NPO Start",
+    "pinToTop": false,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": true,
+    "folders": [
+      {
+        "id": "npo-series",
+        "title": "Series",
+        "coverEmoji": "📺",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "NPO Start series",
+            "mediaType": "TV",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "360|1986",
+              "watchRegion": "NL",
+              "withoutGenres": "99,10762,10764,10767,10763"
+            }
+          }
+        ]
+      },
+      {
+        "id": "npo-films",
+        "title": "Films",
+        "coverEmoji": "🎬",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "NPO Start films",
+            "mediaType": "MOVIE",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "360|1986",
+              "watchRegion": "NL",
+              "withoutGenres": "99"
+            }
+          }
+        ]
+      },
+      {
+        "id": "npo-programmas",
+        "title": "Programma's",
+        "coverEmoji": "🎤",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "NPO Start programma's",
+            "mediaType": "TV",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "360|1986",
+              "watchRegion": "NL",
+              "withGenres": "10764|10767|10763"
+            }
+          }
+        ]
+      },
+      {
+        "id": "npo-docs",
+        "title": "Documentaires",
+        "coverEmoji": "🎞️",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "NPO Start docuseries",
+            "mediaType": "TV",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "360|1986",
+              "watchRegion": "NL",
+              "withGenres": "99"
+            }
+          },
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "NPO Start documentaires",
+            "mediaType": "MOVIE",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "360|1986",
+              "watchRegion": "NL",
+              "withGenres": "99"
+            }
+          }
+        ]
+      },
+      {
+        "id": "npo-kids",
+        "title": "Kids",
+        "coverEmoji": "🧸",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "NPO Start kids",
+            "mediaType": "TV",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "360|1986",
+              "watchRegion": "NL",
+              "withGenres": "10762"
+            }
+          },
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "NPO Start familiefilms",
+            "mediaType": "MOVIE",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "360|1986",
+              "watchRegion": "NL",
+              "withGenres": "10751"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nl-videoland",
+    "title": "Videoland",
+    "pinToTop": false,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": true,
+    "folders": [
+      {
+        "id": "videoland-series",
+        "title": "Series",
+        "coverEmoji": "📺",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "Videoland series",
+            "mediaType": "TV",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "72",
+              "watchRegion": "NL",
+              "withoutGenres": "99,10762,10764,10767,10763"
+            }
+          }
+        ]
+      },
+      {
+        "id": "videoland-films",
+        "title": "Films",
+        "coverEmoji": "🎬",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "Videoland films",
+            "mediaType": "MOVIE",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "72",
+              "watchRegion": "NL",
+              "withoutGenres": "99"
+            }
+          }
+        ]
+      },
+      {
+        "id": "videoland-programmas",
+        "title": "Programma's",
+        "coverEmoji": "🎤",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "Videoland programma's",
+            "mediaType": "TV",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "72",
+              "watchRegion": "NL",
+              "withGenres": "10764|10767|10763"
+            }
+          }
+        ]
+      },
+      {
+        "id": "videoland-docs",
+        "title": "Documentaires",
+        "coverEmoji": "🎞️",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "Videoland docuseries",
+            "mediaType": "TV",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "72",
+              "watchRegion": "NL",
+              "withGenres": "99"
+            }
+          },
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "Videoland documentaires",
+            "mediaType": "MOVIE",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "72",
+              "watchRegion": "NL",
+              "withGenres": "99"
+            }
+          }
+        ]
+      },
+      {
+        "id": "videoland-kids",
+        "title": "Kids",
+        "coverEmoji": "🧸",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "Videoland kids",
+            "mediaType": "TV",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "72",
+              "watchRegion": "NL",
+              "withGenres": "10762"
+            }
+          },
+          {
+            "provider": "tmdb",
+            "tmdbSourceType": "DISCOVER",
+            "title": "Videoland familiefilms",
+            "mediaType": "MOVIE",
+            "sortBy": "popularity.desc",
+            "filters": {
+              "withWatchProviders": "72",
+              "watchRegion": "NL",
+              "withGenres": "10751"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

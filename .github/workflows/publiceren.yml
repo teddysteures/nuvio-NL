@@ -1,0 +1,59 @@
+# Bouwt elke nacht de statische addon en zet hem op GitHub Pages.
+# Eenmalig instellen: Settings → Pages → Source: "GitHub Actions".
+name: Addon bouwen en publiceren
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # elke nacht rond 05:17 Nederlandse tijd
+  workflow_dispatch: # handmatig starten via het tabblad Actions
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # IMDb-koppelingen bewaren tussen runs, zodat niet elke nacht alles opnieuw gezocht wordt.
+      - uses: actions/cache@v4
+        with:
+          path: imdb-cache.json
+          key: imdb-${{ github.run_id }}
+          restore-keys: imdb-
+
+      - name: Bouwen
+        run: node build.js
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

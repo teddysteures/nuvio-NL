@@ -1,0 +1,110 @@
+[
+  {
+    "id": "nl-npo-addon",
+    "title": "NPO Start (alle titels)",
+    "pinToTop": false,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": true,
+    "folders": [
+      {
+        "id": "npo-addon-series",
+        "title": "Series",
+        "coverEmoji": "📺",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "addon",
+            "addonId": "community.nl.streaming.catalog",
+            "type": "series",
+            "catalogId": "npo-series"
+          }
+        ]
+      },
+      {
+        "id": "npo-addon-films",
+        "title": "Films",
+        "coverEmoji": "🎬",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "addon",
+            "addonId": "community.nl.streaming.catalog",
+            "type": "movie",
+            "catalogId": "npo-films"
+          }
+        ]
+      },
+      {
+        "id": "npo-addon-programmas",
+        "title": "Programma's",
+        "coverEmoji": "🎤",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "addon",
+            "addonId": "community.nl.streaming.catalog",
+            "type": "series",
+            "catalogId": "npo-programmas"
+          }
+        ]
+      },
+      {
+        "id": "npo-addon-docs",
+        "title": "Documentaires",
+        "coverEmoji": "🎞️",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "addon",
+            "addonId": "community.nl.streaming.catalog",
+            "type": "series",
+            "catalogId": "npo-documentaires"
+          }
+        ]
+      },
+      {
+        "id": "npo-addon-kids",
+        "title": "Kids",
+        "coverEmoji": "🧸",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "addon",
+            "addonId": "community.nl.streaming.catalog",
+            "type": "series",
+            "catalogId": "npo-kids"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nl-videoland-addon",
+    "title": "Videoland (uitgelicht)",
+    "pinToTop": false,
+    "viewMode": "TABBED_GRID",
+    "showAllTab": true,
+    "folders": [
+      {
+        "id": "vl-addon-all",
+        "title": "Alles",
+        "coverEmoji": "⭐",
+        "tileShape": "poster",
+        "hideTitle": false,
+        "sources": [
+          {
+            "provider": "addon",
+            "addonId": "community.nl.streaming.catalog",
+            "type": "series",
+            "catalogId": "videoland"
+          }
+        ]
+      }
+    ]
+  }
+]
