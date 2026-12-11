@@ -63,9 +63,9 @@ const KEEP_SERVICES = {
   "HBO Max": { tmdb: NL.hbo, sc: "hbm" },
   "Disney+": { tmdb: NL.disney, sc: "dnp" },
   "Apple TV+": { tmdb: NL.apple, sc: "atp" },
-  Crunchyroll: { tmdb: NL.crunchyroll, sc: "cru" },
-  "Curiosity Stream": { tmdb: NL.curiosity, sc: "cts" },
-  Mubi: { tmdb: NL.mubi, sc: "mbi", moviesOnly: true },
+  Crunchyroll: { tmdb: NL.crunchyroll, sc: "cru", small: true },
+  "Curiosity Stream": { tmdb: NL.curiosity, sc: "cts", small: true },
+  Mubi: { tmdb: NL.mubi, sc: "mbi", moviesOnly: true, small: true },
 };
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -84,24 +84,52 @@ function nlSource(s) {
   return isDiscover ? { ...s, filters: nlFilters(s.filters) } : s;
 }
 
-function tmdbRows(provider, label, moviesOnly) {
-  const row = (title, mediaType, sortBy) => ({
+// Rijen per dienst, opgebouwd zoals de startpagina van een streamingdienst.
+// Bewust zonder datums in de filters: een collection wordt eenmalig geïmporteerd,
+// een datum zou dan vastliggen en de rij na een tijdje verouderen.
+// level "full" = grote diensten, "small" = kleine/nichediensten.
+function tmdbRows(provider, label, moviesOnly, level = "full") {
+  const row = (title, mediaType, sortBy, extra = {}) => ({
     provider: "tmdb",
     tmdbSourceType: "DISCOVER",
-    title,
+    title: `${title} op ${label}`,
     mediaType,
     sortBy,
-    filters: { withWatchProviders: provider, watchRegion: "NL" },
+    filters: { withWatchProviders: provider, watchRegion: "NL", ...extra },
   });
-  const rows = [
-    row(`Populaire films op ${label}`, "MOVIE", "popularity.desc"),
-    row(`Nieuwe films op ${label}`, "MOVIE", "primary_release_date.desc"),
-  ];
-  if (!moviesOnly)
-    rows.unshift(
-      row(`Populaire series op ${label}`, "TV", "popularity.desc"),
-      row(`Nieuwe series op ${label}`, "TV", "first_air_date.desc")
-    );
+  const TV = (t, x) => row(t, "TV", "popularity.desc", x);
+  const MV = (t, x) => row(t, "MOVIE", "popularity.desc", x);
+  const rows = [];
+  if (!moviesOnly) rows.push(TV("Populaire series"));
+  rows.push(MV("Populaire films"));
+  if (!moviesOnly) rows.push(row("Nieuwe series", "TV", "first_air_date.desc", { voteCountGte: 20 }));
+  rows.push(row("Nieuwe films", "MOVIE", "primary_release_date.desc", { voteCountGte: 20 }));
+  if (!moviesOnly) rows.push(row("Best beoordeelde series", "TV", "vote_average.desc", { voteCountGte: 300 }));
+  rows.push(row("Best beoordeelde films", "MOVIE", "vote_average.desc", { voteCountGte: 500 }));
+  if (level !== "full") return rows;
+  rows.push(
+    TV("Nederlandse en Vlaamse series", { withOriginalLanguage: "nl" }),
+    MV("Nederlandse en Vlaamse films", { withOriginalLanguage: "nl" }),
+    TV("Actie en avontuur: series", { withGenres: "10759" }),
+    MV("Actiefilms", { withGenres: "28|12" }),
+    TV("Comedyseries", { withGenres: "35", withoutGenres: "16,10762" }),
+    MV("Comedyfilms", { withGenres: "35", withoutGenres: "16" }),
+    TV("Misdaadseries", { withGenres: "80" }),
+    MV("Thrillers en misdaad", { withGenres: "53|80" }),
+    TV("Dramaseries", { withGenres: "18" }),
+    MV("Dramafilms", { withGenres: "18" }),
+    TV("Sci-fi en fantasy: series", { withGenres: "10765" }),
+    MV("Sci-fi en fantasy: films", { withGenres: "878|14" }),
+    MV("Horror", { withGenres: "27" }),
+    MV("Romantische films", { withGenres: "10749" }),
+    TV("Documentaireseries", { withGenres: "99" }),
+    MV("Documentaires", { withGenres: "99" }),
+    TV("Reality", { withGenres: "10764" }),
+    TV("Kids en animatie: series", { withGenres: "10762|16" }),
+    MV("Familie- en animatiefilms", { withGenres: "10751|16" }),
+    TV("Koreaanse series", { withOriginalLanguage: "ko" }),
+    TV("Anime", { withGenres: "16", withOriginalLanguage: "ja" })
+  );
   return rows;
 }
 
@@ -124,7 +152,7 @@ function streamingServicesNL(original, ownFolders) {
   for (const f of c.folders) {
     const svc = KEEP_SERVICES[f.title];
     if (!svc) continue; // Hulu, Peacock, Paramount+, Starz … bestaan niet in NL
-    f.sources = [...scRows(svc.sc, svc.moviesOnly), ...tmdbRows(svc.tmdb, f.title, svc.moviesOnly)];
+    f.sources = [...scRows(svc.sc, svc.moviesOnly), ...tmdbRows(svc.tmdb, f.title, svc.moviesOnly, svc.small ? "small" : "full")];
     kept.push(withCatalogSources(f));
   }
   const sky = withCatalogSources({
@@ -141,7 +169,13 @@ function streamingServicesNL(original, ownFolders) {
   // Volgorde: de grote diensten, dan de Nederlandse, dan de rest.
   const big = kept.filter((f) => ["Netflix", "Prime Video", "HBO Max", "Disney+", "Apple TV+"].includes(f.title));
   const rest = kept.filter((f) => !big.includes(f));
-  c.folders = [...big, sky, ...ownFolders, ...rest];
+  const own = ownFolders.map((f) => {
+    if (f.id !== "folder-videoland") return f;
+    const g = clone(f);
+    g.sources = [...g.sources, ...tmdbRows(NL.videoland, "Videoland")];
+    return withCatalogSources(g);
+  });
+  c.folders = [...big, sky, ...own, ...rest];
   return c;
 }
 
@@ -156,29 +190,26 @@ function collectionNL(original) {
 // "For You" bestaat bij Kaptain alleen uit persoonlijke Trakt-rijen (via AIOMetadata).
 // Vooraan komen rijen die zonder account werken: wat nu populair is in NL.
 // Nuvio heeft geen TMDB-"trending"-bron; Discover op popularity.desc (dagelijks
-// bijgewerkt door TMDB) beperkt tot de laatste maanden komt daar het dichtst bij.
+// bijgewerkt door TMDB) komt daar het dichtst bij. Geen vaste datums in de filters.
 function forYouNL(original) {
   const c = collectionNL(original);
-  const since = new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10);
-  const row = (title, mediaType) => ({
+  const row = (title, mediaType, sortBy = "popularity.desc", minVotes = 20) => ({
     provider: "tmdb",
     tmdbSourceType: "DISCOVER",
     title,
     mediaType,
-    sortBy: "popularity.desc",
-    filters: { withWatchProviders: NL_ALL, watchRegion: "NL", releaseDateGte: since, voteCountGte: 5 },
-  });
-  const row2 = (title, mediaType) => ({
-    ...row(title, mediaType),
-    filters: { withWatchProviders: NL_ALL, watchRegion: "NL", voteCountGte: 50 },
+    sortBy,
+    filters: { withWatchProviders: NL_ALL, watchRegion: "NL", voteCountGte: minVotes },
   });
   const fy = (c.folders || []).find((f) => /for you/i.test(f.title));
   if (fy) {
     fy.sources = [
       row("Populaire series in Nederland", "TV"),
       row("Populaire films in Nederland", "MOVIE"),
-      row2("Altijd populair in Nederland: series", "TV"),
-      row2("Altijd populair in Nederland: films", "MOVIE"),
+      row("Nieuw in Nederland: series", "TV", "first_air_date.desc"),
+      row("Nieuw in Nederland: films", "MOVIE", "primary_release_date.desc"),
+      row("Meest bekeken series aller tijden", "TV", "vote_count.desc", 0),
+      row("Meest bekeken films aller tijden", "MOVIE", "vote_count.desc", 0),
       ...fy.sources,
     ];
     withCatalogSources(fy);
