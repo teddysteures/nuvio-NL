@@ -34,7 +34,27 @@ const TILES = [
     bg: ["#24070f", "#050507"],
     glow: "235,0,70",
   },
-];
+  // Voetbalcompetities (emblemen van TheSportsDB, vierkant).
+  ...[
+    ["lg-ucl", ["#0a1238", "#03050f"], "60,110,255"],
+    ["lg-uel", ["#1f0c02", "#050505"], "255,110,0"],
+    ["lg-uecl", ["#02180c", "#040605"], "0,210,110"],
+    ["lg-ere", ["#200606", "#050505"], "230,40,40"],
+    ["lg-epl", ["#1d0624", "#06020a"], "160,60,255"],
+    ["lg-laliga", ["#22080a", "#060203"], "255,75,68"],
+    ["lg-bundesliga", ["#230404", "#050505"], "215,10,10"],
+    ["lg-seriea", ["#04122a", "#02050c"], "0,120,255"],
+    ["lg-ligue1", ["#0b0f22", "#030408"], "210,255,0"],
+    ["lg-liganos", ["#071a2a", "#02060a"], "0,170,255"],
+    ["lg-belgie", ["#1c0a04", "#050505"], "255,190,0"],
+    ["lg-schotland", ["#04102a", "#02050c"], "90,150,255"],
+    ["lg-turkije", ["#220406", "#050505"], "230,30,45"],
+  ].map(([name, bg, glow]) => ({ name, logo: `/img/src/${name}.png`, logoAspect: 1, logoHeight: 178, bg, glow })),
+].filter((t) => {
+  // ?alleen=lg- maakt alleen tegels waarvan de naam zo begint.
+  const only = new URLSearchParams(location.search).get("alleen");
+  return !only || t.name.startsWith(only);
+});
 
 const log = (s) => (document.getElementById("log").textContent += "\n" + s);
 
@@ -197,7 +217,13 @@ async function save(name, body) {
 (async () => {
   try {
     for (const tile of TILES) {
-      const img = await loadImage(tile.logo);
+      let img;
+      try {
+        img = await loadImage(tile.logo);
+      } catch {
+        log(`– ${tile.name}: geen logo gevonden, overgeslagen`);
+        continue;
+      }
       const canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = H;
       document.getElementById("previews").appendChild(canvas);

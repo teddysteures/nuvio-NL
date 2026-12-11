@@ -75,8 +75,9 @@ const DESCR = {
   legendary_directors: "Regisseurs (lijsten, ongewijzigd)",
   anime: "Anime (lijsten, ongewijzigd)",
   awards: "Prijswinnaars (lijsten, ongewijzigd)",
+  voetbal: "Champions League, Europa League, Conference League en de grote Europese competities. Alleen tegels: de mappen zijn leeg, die vul je zelf in Nuvio",
 };
-const DEFAULT_ON = ["streaming_services", "for_you_trending_new", "networks", "genres", "studios", "by_decade"];
+const DEFAULT_ON = ["voetbal", "streaming_services", "for_you_trending_new", "networks", "genres", "studios", "by_decade"];
 const OWN_ID = "collection-nl-streaming";
 const OWN_FOLDER_IDS = new Set(["folder-npo-start", "folder-videoland"]);
 
@@ -84,14 +85,15 @@ const OWN_FOLDER_IDS = new Set(["folder-npo-start", "folder-videoland"]);
 const byName = {};
 if (DATA) {
   $("scurl").textContent = DATA.scUrl;
-  for (const [name, title] of Object.entries(DATA.names)) {
-    byName[name] = DATA.nl.filter((c) => c.title === title);
+  const entries = [...Object.entries(DATA.names), ...Object.keys(DATA.extra || {}).map((k) => [k, DATA.extra[k][0].title])];
+  for (const [name, title] of entries) {
+    byName[name] = DATA.extra && DATA.extra[name] ? DATA.extra[name] : DATA.nl.filter((c) => c.title === title);
     if (!byName[name].length) continue;
     const l = document.createElement("label");
     l.className = "opt";
     l.innerHTML = `<input type="checkbox" value="${name}" ${DEFAULT_ON.includes(name) ? "checked" : ""}>` +
       `<span><b></b><small></small></span>`;
-    l.querySelector("b").textContent = title + " (NL)";
+    l.querySelector("b").textContent = DATA.extra && DATA.extra[name] ? title : title + " (NL)";
     l.querySelector("small").textContent = DESCR[name] || "";
     $("opts").appendChild(l);
   }

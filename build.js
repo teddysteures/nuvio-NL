@@ -128,6 +128,7 @@ async function main() {
 
   // 4. Collections, samenvoegpagina, startpagina, plaatjes
   await save("/collections/streamingdiensten.json", { json: false });
+  await save("/collections/voetbal.json", { json: false });
   for (const name of [...Object.keys(KAPTAIN_FILES), "alles"])
     await save(`/collections/kaptain-nl/${name}.json`, { json: false });
   for (const f of fs.readdirSync(path.join(__dirname, "collections")))

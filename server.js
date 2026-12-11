@@ -722,6 +722,50 @@ async function streamingCollection(baseUrl) {
   ];
 }
 
+// Collection "Europees voetbal": alleen tegels, de mappen vul je zelf in Nuvio.
+const FOOTBALL = [
+  ["ucl", "Champions League"],
+  ["uel", "Europa League"],
+  ["uecl", "Conference League"],
+  ["ere", "Eredivisie"],
+  ["epl", "Premier League"],
+  ["laliga", "LaLiga"],
+  ["bundesliga", "Bundesliga"],
+  ["seriea", "Serie A"],
+  ["ligue1", "Ligue 1"],
+  ["liganos", "Liga Portugal"],
+  ["belgie", "Jupiler Pro League"],
+  ["schotland", "Scottish Premiership"],
+  ["turkije", "Süper Lig"],
+];
+
+function footballCollection(baseUrl) {
+  const have = (f) => fs.existsSync(pathMod.join(__dirname, "assets", f));
+  return [
+    {
+      id: "collection-europees-voetbal",
+      title: "Europees voetbal",
+      pinToTop: false,
+      viewMode: "FOLLOW_LAYOUT",
+      showAllTab: false,
+      focusGlowEnabled: true,
+      folders: FOOTBALL.filter(([k]) => have(`lg-${k}.png`)).map(([k, title]) => ({
+        id: `folder-voetbal-${k}`,
+        title,
+        hideTitle: true,
+        tileShape: "LANDSCAPE",
+        coverImageUrl: `${baseUrl}/img/lg-${k}.png`,
+        focusGifUrl: `${baseUrl}/img/lg-${k}.gif`,
+        focusGifEnabled: true,
+        titleLogoUrl: `${baseUrl}/img/lg-${k}-logo.png`,
+        heroBackdropUrl: `${baseUrl}/img/lg-${k}-backdrop.png`,
+        sources: [],
+        catalogSources: [],
+      })),
+    },
+  ];
+}
+
 // ---------------------------------------------------------------- manifest
 
 async function buildManifest() {
@@ -888,6 +932,11 @@ const server = http.createServer(async (req, res) => {
       return res.end(JSON.stringify(await streamingCollection(baseUrl), null, 2));
     }
 
+    if (path === "/collections/voetbal.json") {
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" });
+      return res.end(JSON.stringify(footballCollection(baseUrl), null, 2));
+    }
+
     // NL-versies van Kaptain's collections (alleen aanbod dat in Nederland te streamen is).
     if ((m = /^\/collections\/kaptain-nl\/([a-z_]+)\.json$/.exec(path))) {
       if (m[1] !== "alles" && !KAPTAIN_FILES[m[1]]) return send(res, 404, { error: "Onbekend" }, 0);
@@ -917,6 +966,7 @@ const server = http.createServer(async (req, res) => {
         own: await streamingCollection(baseUrl),
         nl: await nlCollections(baseUrl, "alles"),
         names: KAPTAIN_FILES,
+        extra: { voetbal: footballCollection(baseUrl) },
         scUrl: STREAMING_CATALOGS_URL,
       }).replace(/</g, "\\u003c");
       const html = fs
