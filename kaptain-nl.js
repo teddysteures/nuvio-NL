@@ -53,7 +53,7 @@ const NL_ALL = [...new Set(Object.values(NL).join("|").split("|"))].join("|");
 const SC_ID = "pw.ers.netflix-catalog";
 const SC_PROVIDERS = ["nfx", "amp", "hbm", "dnp", "atp", "sst", "vil", "nlz", "cru", "cts", "mbi"];
 const SC_URL = `https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club/${encodeURIComponent(
-  Buffer.from([SC_PROVIDERS.join(","), "", "NL", "1796978000000", "0", "0", ""].join(":")).toString("base64")
+  Buffer.from([SC_PROVIDERS.join(","), "", "NL", "1796978000000", "0", "1", "NL"].join(":")).toString("base64")
 )}/manifest.json`;
 
 // Diensten van Kaptain die in NL bestaan: map titel → TMDB-provider + SC-code.
@@ -152,7 +152,12 @@ function streamingServicesNL(original, ownFolders) {
   for (const f of c.folders) {
     const svc = KEEP_SERVICES[f.title];
     if (!svc) continue; // Hulu, Peacock, Paramount+, Starz … bestaan niet in NL
-    f.sources = [...scRows(svc.sc, svc.moviesOnly), ...tmdbRows(svc.tmdb, f.title, svc.moviesOnly, svc.small ? "small" : "full")];
+    // Netflix: de officiële Top 10 van Nederland bovenaan (optie "Country Top 10" van Streaming Catalogs).
+    const top10 =
+      svc.sc === "nfx"
+        ? ["series", "movie"].map((type) => ({ provider: "addon", addonId: SC_ID, type, catalogId: "netflix-top10-NL", genre: "" }))
+        : [];
+    f.sources = [...top10, ...scRows(svc.sc, svc.moviesOnly), ...tmdbRows(svc.tmdb, f.title, svc.moviesOnly, svc.small ? "small" : "full")];
     kept.push(withCatalogSources(f));
   }
   const sky = withCatalogSources({
